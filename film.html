@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LittleLungs Film</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;500;700;800&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#000;color:#f5f5f7;font-family:Manrope,-apple-system,system-ui,sans-serif}
+.wrap{height:100%;display:flex;align-items:center;justify-content:center}
+canvas{width:100vw;max-height:100vh;aspect-ratio:16/9;object-fit:contain;display:block;background:#000}
+.ui{position:fixed;left:0;right:0;bottom:24px;display:flex;gap:12px;justify-content:center;transition:opacity .4s}
+.ui.hide{opacity:0;pointer-events:none}
+button{font:600 15px Manrope,sans-serif;padding:12px 22px;border-radius:99px;border:1px solid #ffffff40;background:#ffffff14;color:#f5f5f7;cursor:pointer}
+button.main{background:#f5f5f7;color:#000;border:0}
+.msg{position:fixed;top:16px;left:0;right:0;text-align:center;font-size:13px;color:#86868b}
+</style></head><body>
+<div class="wrap"><canvas id="c" width="1920" height="1080"></canvas></div>
+<div class="msg" id="msg"></div>
+<div class="ui" id="ui"><button class="main" id="play">▶ Play</button><button id="rec">● Record video (.webm)</button></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1920,H=1080,DUR=46;
+const A='#6ee7d8',B='#7aa2ff',F='Manrope,-apple-system,system-ui,sans-serif';
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+function fade(t,a,b,f=0.8){return Math.min(ease((t-a)/f),ease((b-t)/f));}
+function grad(x0,x1){const g=x.createLinearGradient(x0,0,x1,0);g.addColorStop(0,A);g.addColorStop(1,B);return g;}
+function txt(s,y,size,w,alpha,fill='#f5f5f7',dy=0){x.save();x.globalAlpha=alpha;x.font=`${w} ${size}px ${F}`;x.textAlign='center';x.textBaseline='middle';
+  const m=x.measureText(s).width;x.fillStyle=fill==='grad'?grad(W/2-m/2,W/2+m/2):fill;x.fillText(s,W/2,y+(1-alpha)*dy);x.restore();}
+function glow(alpha,r=520){const g=x.createRadialGradient(W/2,H/2,0,W/2,H/2,r);g.addColorStop(0,`rgba(110,231,216,${.18*alpha})`);g.addColorStop(.5,`rgba(122,162,255,${.08*alpha})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);}
+function rr(px,py,w,h,r){x.beginPath();x.roundRect(px,py,w,h,r);}
+function device(a,t){x.save();x.globalAlpha=a;const s=1+.03*Math.sin(t*.8);x.translate(W/2,H/2+40);x.scale(1.6*s,1.6*s);x.translate(-230,-150);
+  x.lineWidth=1.2;x.strokeStyle='#3a3f47';x.fillStyle='#111317';rr(40,110,300,90,45);x.fill();x.stroke();rr(340,132,70,46,12);x.fill();x.stroke();
+  x.fillStyle='#1a1d22';rr(10,120,40,70,10);x.fill();x.stroke();rr(18,70,24,56,6);x.fill();x.stroke();
+  x.fillStyle=grad(352,408);rr(352,96,56,34,10);x.fill();x.fillStyle='#000';x.beginPath();x.arc(368,113,4,0,7);x.fill();
+  x.globalAlpha=a*(.5+.5*Math.sin(t*3));x.strokeStyle=A;x.lineWidth=1.5;for(let i=1;i<=3;i++){x.beginPath();x.arc(380,113,8+i*9,-0.9,0.9);x.stroke();}
+  x.restore();}
+function flow(c,mode){c%=14;if(mode==='fast')return c<1.2?85*Math.sin(Math.PI*c/1.2):0;if(c<.6)return 30*c/.6;if(c<4)return 30+4*Math.sin(c*2.2);if(c<4.5)return 30*(1-(c-4)/.5);return 0;}
+let trail=[],by=.75,vy=0,stars=[];for(let i=0;i<8;i++)stars.push({x:Math.random(),y:.36+Math.random()*.16,g:0});
+function game(a,lt,mode){x.save();x.globalAlpha=a;const fy=v=>H*.78-(v/80)*H*.5;
+  x.fillStyle='rgba(110,231,216,.08)';x.fillRect(0,fy(40),W,fy(20)-fy(40));x.setLineDash([8,10]);x.strokeStyle='rgba(255,138,107,.35)';x.beginPath();x.moveTo(0,fy(60));x.lineTo(W,fy(60));x.stroke();x.setLineDash([]);
+  const f=flow(lt,mode);const ph=mode==='fast'&&lt%14<1.2?'fast':(lt%14<4.5?'in':(lt%14<13.5?'hold':'rest'));
+  trail.push(f);if(trail.length>360)trail.shift();x.lineWidth=5;x.strokeStyle=grad(0,W*.62);x.beginPath();trail.forEach((v,i)=>{const px=W*.62-(trail.length-i)*3.2;i?x.lineTo(px,fy(v)):x.moveTo(px,fy(v));});x.stroke();
+  const tg=ph==='in'?.42:ph==='hold'?.4+.015*Math.sin(lt*2):ph==='fast'?1.25:.72;vy+=(tg-by)*.05;vy*=.83;by+=vy;const bx=W*.62,byy=Math.min(H*1.1,H*by);
+  stars.forEach(s=>{s.x-=ph==='hold'?.0035:.0012;if(s.x<-.03){s.x=1.03;s.g=0}const sx=s.x*W,sy=s.y*H;if(ph==='hold'&&Math.abs(sx-bx)<30&&Math.abs(sy-byy)<40)s.g=1;if(!s.g){x.fillStyle='#ffd76a';x.font=`28px ${F}`;x.fillText('★',sx,sy);}});
+  if(ph==='fast'){x.strokeStyle='rgba(255,138,107,.55)';x.lineWidth=3;for(let i=0;i<7;i++){const yy=H*(.2+i*.08),o=(lt*1400+i*190)%W;x.beginPath();x.moveTo(W-o,yy);x.lineTo(W-o+110,yy);x.stroke();}}
+  x.translate(bx,byy);x.rotate(ph==='fast'?.9:vy*4);x.scale(2,2);const fl=ph==='in'?Math.sin(lt*14)*8:ph==='hold'?2:Math.sin(lt*20)*10;
+  x.fillStyle='#f5f5f7';x.beginPath();x.ellipse(0,0,16,11,0,0,7);x.fill();x.fillStyle=A;x.beginPath();x.moveTo(-4,-2);x.lineTo(-18,-12-fl);x.lineTo(4,-4);x.fill();
+  x.fillStyle='#ffd76a';x.beginPath();x.moveTo(15,-1);x.lineTo(23,2);x.lineTo(15,4);x.fill();x.fillStyle='#000';x.beginPath();x.arc(7,-3,2,0,7);x.fill();x.restore();
+  x.save();x.globalAlpha=a*.7;x.font=`500 26px ${F}`;x.fillStyle='#86868b';x.textAlign='left';x.fillText(`${Math.round(f)} L/min`,120,140);x.restore();}
+function frame(t){x.fillStyle='#000';x.fillRect(0,0,W,H);let a;
+  if((a=fade(t,.3,4)))txt('Every breath matters.',H/2,92,700,a,'#f5f5f7',30);
+  if((a=fade(t,4.3,8.2))){glow(a*.6);const n=Math.round(31*ease((t-4.5)/2));txt(n+'%',H/2-70,300,800,a,'grad',20);txt('of patients use their inhaler correctly.',H/2+130,46,500,a,'#86868b');}
+  if((a=fade(t,8.5,12.3))){txt('Children get it wrong',H/2-50,92,700,a,'#f5f5f7',30);txt('the most.',H/2+60,92,700,a,'#86868b',30);}
+  if((a=fade(t,12.8,17))){txt('Introducing',H/2-110,40,500,fade(t,12.8,15.2,.6),'#86868b');glow(a);txt('LittleLungs',H/2+10,190,800,ease((t-13.6)/1.2)*a,'grad',40);}
+  if((a=fade(t,17.3,23))){glow(a*.8,700);device(a,t);txt('A breath sensor that clips onto any spacer.',H*.86,44,500,a,'#86868b');}
+  if((a=fade(t,23.3,31))){game(a,t-23.3,'ok');txt('Slow. Deep. Right.',H*.14,72,700,a);}
+  if((a=fade(t,31.3,35.2))){game(a,t-31.3,'fast');txt('Too fast? The wind knows.',H*.14,72,700,a);}
+  if((a=fade(t,35.5,39.5))){game(a,(t-35.5)+5,'ok');txt('Hold. Glide.',H*.14,72,700,a);txt('Collect stars.',H*.14+90,72,700,a,'grad');}
+  if((a=fade(t,39.8,43))){txt('Designed in Almaty.',H/2-50,80,700,a,'#f5f5f7',20);txt('For every child who breathes.',H/2+50,80,700,a,'#86868b',20);}
+  if((a=fade(t,43.3,DUR+2))){glow(a);txt('LittleLungs',H/2-30,150,800,a,'grad');txt('Every breath, the right breath.',H/2+90,42,500,a,'#86868b');x.save();x.globalAlpha=a*.6;x.font=`500 20px ${F}`;x.fillStyle='#6e6e73';x.textAlign='center';x.fillText('Concept visualisation · prototype in development',W/2,H-60);x.restore();}
+}
+let t0=0,run=false,rec=null;const ui=document.getElementById('ui'),msg=document.getElementById('msg');
+function loop(now){const t=(now-t0)/1000;frame(t);if(t<DUR&&run)requestAnimationFrame(loop);else{run=false;ui.classList.remove('hide');if(rec&&rec.state==='recording')rec.stop();}}
+function start(){trail=[];by=.75;vy=0;run=true;ui.classList.add('hide');t0=performance.now();requestAnimationFrame(loop);}
+document.getElementById('play').onclick=start;
+document.getElementById('rec').onclick=()=>{if(!c.captureStream||!window.MediaRecorder){msg.textContent='Recording is not supported in this browser. Use Chrome, or record the screen.';return;}
+  const chunks=[];rec=new MediaRecorder(c.captureStream(60),{mimeType:MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm',videoBitsPerSecond:12e6});
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);rec.onstop=()=>{const u=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));const l=document.createElement('a');l.href=u;l.download='LittleLungs-film.webm';document.body.appendChild(l);l.click();msg.textContent='Saved LittleLungs-film.webm to Downloads.';};
+  rec.start();msg.textContent='Recording… keep this tab visible.';start();};
+document.fonts.ready.then(()=>frame(44.5));
+</script></body></html>
