@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LittleLungs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: keynote-style dark stage. Full-width bands, centered stage copy, one live "breath" canvas as the hero. Single dark theme by choice. */
+:root{
+  --bg:#050608; --bg2:#0d1014; --line:#1c2129;
+  --fg:#f4f6f8; --mute:#8b94a1;
+  --air1:#6ee7d8; --air2:#7aa2ff; --warn:#ff8a6b; --star:#ffd76a;
+  --display:"Manrope",ui-sans-serif,system-ui,-apple-system,sans-serif;
+  --body:"Inter",ui-sans-serif,system-ui,-apple-system,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.02em}
+.grad{background:linear-gradient(100deg,var(--air1),var(--air2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}
+section{padding-block:clamp(64px,10vw,120px);border-top:1px solid var(--line)}
+p{margin:0}
+
+/* hero */
+.hero{text-align:center;padding-block:clamp(48px,8vw,96px) 40px;border-top:0;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(48px,8vw,96px))}
+.hero h1{font-size:clamp(48px,9vw,104px);font-weight:800;line-height:1}
+.hero .sub{font-size:clamp(20px,2.6vw,28px);color:var(--mute);margin-top:14px;font-family:var(--display);font-weight:500}
+.stage{position:relative;margin:40px auto 0;max-width:960px;aspect-ratio:16/8;border-radius:28px;background:radial-gradient(120% 90% at 50% 0%,#12202a 0%,var(--bg2) 55%,var(--bg) 100%);border:1px solid var(--line);overflow:hidden}
+.stage canvas{width:100%;height:100%;display:block}
+.hud{position:absolute;left:20px;top:16px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;text-align:left}
+.hud b{color:var(--fg);font-weight:600}
+.state{position:absolute;right:20px;top:16px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;background:#ffffff10;border:1px solid var(--line)}
+.ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.btn{font:600 16px var(--body);padding:13px 24px;border-radius:99px;border:0;cursor:pointer;color:#041015;background:linear-gradient(100deg,var(--air1),var(--air2))}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid #ffffff30}
+.btn:focus-visible{outline:2px solid var(--air1);outline-offset:3px}
+.note{font-size:12px;color:var(--mute);margin-top:14px}
+
+/* stat */
+.stat{text-align:center}
+.big{font-family:var(--display);font-weight:800;font-size:clamp(96px,20vw,220px);line-height:.9;letter-spacing:-.05em}
+.stat p.lead{font-size:clamp(22px,3vw,34px);font-family:var(--display);font-weight:700;max-width:720px;margin:20px auto 0}
+.src{font-size:13px;color:var(--mute);margin-top:16px}
+.errors{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:48px}
+.err{padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--bg2);text-align:left}
+.err b{display:block;font-family:var(--display);font-size:19px;margin-bottom:4px}
+.err span{color:var(--mute);font-size:15px}
+
+/* how */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+@media (max-width:760px){.split{grid-template-columns:1fr}}
+.split h2{font-size:clamp(34px,5vw,56px);font-weight:800;line-height:1.05}
+.split p.copy{color:var(--mute);font-size:19px;margin-top:18px;max-width:46ch}
+.specs{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:14px}
+.specs li{display:flex;gap:14px;align-items:baseline;border-top:1px solid var(--line);padding-top:14px}
+.specs .k{font-size:13px;color:var(--mute);min-width:110px;text-transform:uppercase;letter-spacing:.08em}
+.device{width:100%;max-width:460px;justify-self:center}
+
+/* zone chart */
+.zone{margin-top:40px;overflow-x:auto}
+.zone svg{width:100%;min-width:560px;height:auto;display:block}
+
+/* team */
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:36px}
+.role{padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--bg2)}
+.role b{font-family:var(--display);font-size:18px;display:block}
+.role span{color:var(--mute);font-size:15px}
+.awards{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.pill{font-size:14px;padding:8px 14px;border-radius:99px;border:1px solid #ffffff26;color:var(--fg)}
+
+/* ask */
+.ask{text-align:center}
+.ask h2{font-size:clamp(36px,6vw,64px);font-weight:800}
+.asks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:40px;text-align:left}
+.contact{margin-top:36px;font-size:17px}
+.contact code{font-family:var(--body);background:#ffffff10;padding:6px 12px;border-radius:10px;user-select:all}
+footer{padding-block:32px;color:var(--mute);font-size:13px;border-top:1px solid var(--line);text-align:center}
+
+/* film overlay */
+.film{position:fixed;inset:0;background:#000;z-index:50;display:flex;align-items:center;justify-content:center}
+.film canvas{position:absolute;inset:0;width:100%;height:100%}
+.film .cap{position:relative;text-align:center;padding:0 24px;max-width:1000px;transition:opacity .7s ease,transform .7s ease}
+.film .cap.out{opacity:0;transform:translateY(12px)}
+.film .cap h2{font-size:clamp(40px,7vw,96px);font-weight:800;line-height:1.02}
+.film .cap p{font-size:clamp(18px,2.4vw,28px);color:var(--mute);margin-top:16px;font-family:var(--display);font-weight:500}
+.film .close{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px));background:#ffffff14;color:var(--fg);border:1px solid #ffffff30;border-radius:99px;padding:8px 16px;font:500 14px var(--body);cursor:pointer;z-index:2}
+.film .bar{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--air1),var(--air2));width:0}
+@media (prefers-reduced-motion:reduce){.film .cap{transition:none}}
+</style>
+</head><body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Technovation Girls 2027 · Almaty, Kazakhstan</p>
+    <h1 style="margin-top:14px">Little<span class="grad">Lungs</span></h1>
+    <p class="sub">Every breath, the right breath.</p>
+    <div class="stage" aria-label="Animated demo: a bird flies while the inhalation stays in the target flow zone">
+      <canvas id="hero"></canvas>
+      <div class="hud">Inspiratory flow<br><b id="flow">0</b> L/min</div>
+      <div class="state" id="state">Ready</div>
+    </div>
+    <div class="ctas">
+      <button class="btn" id="play" type="button">▶ Watch the film</button>
+      <a class="btn ghost" href="#partner">Partner with us</a>
+    </div>
+    <p class="note">Concept animation. Prototype in development; flow targets to be confirmed with a paediatric pulmonologist.</p>
+  </div>
+</header>
+
+<section class="stat">
+  <div class="wrap">
+    <div class="big grad">31%</div>
+    <p class="lead">of patients use their inhaler correctly. Children make the most mistakes, and the medicine stays in the throat.</p>
+    <p class="src">Sanchis et al., <i>Chest</i>, 2016 — systematic review of 40 years of data</p>
+    <div class="errors">
+      <div class="err"><b>Too fast</b><span>A sharp breath above ~60 L/min leaves the dose in the mouth.</span></div>
+      <div class="err"><b>Too short</b><span>A pMDI needs a slow, deep inhale of 3–5 seconds.</span></div>
+      <div class="err"><b>No breath-hold</b><span>About 10 seconds lets the medicine settle in the lungs.</span></div>
+      <div class="err"><b>Out of sync</b><span>Pressing the canister at the wrong moment wastes the dose.</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">The device</p>
+      <h2 style="margin-top:10px">Clips onto the spacer you <span class="grad">already have.</span></h2>
+      <p class="copy">A small removable add-on reads airflow in real time and sends it to the phone. It never touches the medicine and comes off so the spacer can be washed.</p>
+      <ul class="specs">
+        <li><span class="k">Sensor</span><span>Sensirion SDP31 differential pressure</span></li>
+        <li><span class="k">Board</span><span>Seeed XIAO ESP32-C3, Bluetooth LE</span></li>
+        <li><span class="k">Sync check</span><span>Button or accelerometer detects the canister press</span></li>
+        <li><span class="k">Target cost</span><span>About $15–25 per kit</span></li>
+      </ul>
+    </div>
+    <svg class="device" viewBox="0 0 460 300" role="img" aria-label="Diagram of the LittleLungs add-on on an inhaler spacer">
+      <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#6ee7d8"/><stop offset="1" stop-color="#7aa2ff"/></linearGradient></defs>
+      <rect x="40" y="110" width="300" height="90" rx="45" fill="#11161d" stroke="#2a313b"/>
+      <rect x="340" y="132" width="70" height="46" rx="12" fill="#11161d" stroke="#2a313b"/>
+      <rect x="10" y="120" width="40" height="70" rx="10" fill="#1a2028" stroke="#2a313b"/>
+      <rect x="18" y="70" width="24" height="56" rx="6" fill="#1a2028" stroke="#2a313b"/>
+      <rect x="352" y="96" width="56" height="34" rx="10" fill="url(#g)"/>
+      <circle cx="368" cy="113" r="4" fill="#050608"/>
+      <path d="M360 230 q40 -20 80 0" stroke="url(#g)" stroke-width="2" fill="none" opacity=".7"/>
+      <text x="380" y="88" fill="#f4f6f8" font-family="Inter,sans-serif" font-size="13" text-anchor="middle">LittleLungs</text>
+      <text x="190" y="235" fill="#8b94a1" font-family="Inter,sans-serif" font-size="13" text-anchor="middle">Standard valved spacer</text>
+      <text x="30" y="58" fill="#8b94a1" font-family="Inter,sans-serif" font-size="13" text-anchor="middle">pMDI</text>
+      <text x="400" y="255" fill="#8b94a1" font-family="Inter,sans-serif" font-size="13" text-anchor="middle">BLE → phone</text>
+    </svg>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">The science</p>
+    <h2 style="font-size:clamp(34px,5vw,56px);font-weight:800;margin-top:10px">Not harder. <span class="grad">Right.</span></h2>
+    <p style="color:var(--mute);font-size:19px;margin-top:16px;max-width:60ch">The game rewards a slow, deep inhale in the green corridor, then a breath-hold while the bird glides and collects stars.</p>
+    <div class="zone">
+      <svg viewBox="0 0 900 320" role="img" aria-label="Target inspiratory flow zone of about 20 to 40 litres per minute for 3 to 5 seconds, then a 10 second breath hold">
+        <rect x="70" y="20" width="800" height="240" fill="#0d1014"/>
+        <rect x="70" y="140" width="800" height="60" fill="#6ee7d8" opacity=".12"/>
+        <line x1="70" y1="80" x2="870" y2="80" stroke="#ff8a6b" stroke-dasharray="5 6" opacity=".7"/>
+        <g fill="#8b94a1" font-family="Inter,sans-serif" font-size="13">
+          <text x="60" y="264" text-anchor="end">0</text>
+          <text x="60" y="204" text-anchor="end">20</text>
+          <text x="60" y="144" text-anchor="end">40</text>
+          <text x="60" y="84" text-anchor="end">60</text>
+          <text x="60" y="24" text-anchor="end">80</text>
+          <text x="70" y="290">0 s</text><text x="300" y="290">4 s</text><text x="860" y="290" text-anchor="end">14 s</text>
+          <text x="20" y="150" transform="rotate(-90 20 150)" text-anchor="middle">L/min</text>
+        </g>
+        <text x="860" y="74" fill="#ff8a6b" font-family="Inter,sans-serif" font-size="13" text-anchor="end">too fast: wind blows the bird away</text>
+        <text x="860" y="134" fill="#6ee7d8" font-family="Inter,sans-serif" font-size="13" text-anchor="end">target ≈ 20–40 L/min</text>
+        <path d="M70 260 C110 260 120 170 160 165 S260 160 300 170 C315 200 320 258 330 260 L870 260" fill="none" stroke="url(#g)" stroke-width="3"/>
+        <path d="M70 260 C90 260 95 60 120 55 S150 240 170 260" fill="none" stroke="#ff8a6b" stroke-width="2" opacity=".6"/>
+        <text x="575" y="245" fill="#ffd76a" font-family="Inter,sans-serif" font-size="13" text-anchor="middle">breath-hold ≈ 10 s · bird glides ★</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">The team</p>
+    <h2 style="font-size:clamp(34px,5vw,56px);font-weight:800;margin-top:10px">Four students. <span class="grad">One breath at a time.</span></h2>
+    <div class="awards">
+      <span class="pill">Technovation Girls 2026 · Semifinalists</span>
+      <span class="pill">1st place · National Science Project Competition of Kazakhstan</span>
+      <span class="pill">Nazarbayev Intellectual School, Almaty</span>
+    </div>
+    <div class="team">
+      <div class="role"><b>Diana Sembayeva</b><span>Users, UX and design, community</span></div>
+      <div class="role"><b>Software</b><span>Mobile game, Bluetooth link, parent dashboard</span></div>
+      <div class="role"><b>Hardware</b><span>Flow sensor, electronics, 3D-printed case</span></div>
+      <div class="role"><b>Business</b><span>Partnerships, cost model, pitch</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="ask" id="partner">
+  <div class="wrap">
+    <p class="eyebrow">Partner with us</p>
+    <h2 style="margin-top:10px">Help us get it <span class="grad">right.</span></h2>
+    <div class="asks">
+      <div class="err"><b>Clinicians</b><span>Try LittleLungs with a small group of children in early 2027, or introduce us to a clinic.</span></div>
+      <div class="err"><b>Engineers</b><span>Check our flow sensor against a reference flow meter.</span></div>
+      <div class="err"><b>Researchers</b><span>Share a validated inhaler-technique checklist for our before-and-after test.</span></div>
+    </div>
+    <p class="contact">Contact Diana: <code>dianasembaeva5@gmail.com</code> · Instagram <code>@littlelungs</code></p>
+  </div>
+</section>
+
+<footer><div class="wrap">LittleLungs is a training tool for inhaler technique, not a medical device and not a substitute for medical advice.</div></footer>
+
+<div class="film" id="film" hidden role="dialog" aria-label="LittleLungs film">
+  <canvas id="filmc"></canvas>
+  <button class="close" id="close" type="button">Close</button>
+  <div class="cap" id="cap"><h2 id="capH"></h2><p id="capP"></p></div>
+  <div class="bar" id="bar"></div>
+</div>
+
+<script>
+(function(){
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// breath model: one 14s cycle. returns flow L/min and phase
+function breath(t, mode){
+  const c = t % 14;
+  if (mode==='fast'){ if(c<1.2) return {f:85*Math.sin(Math.PI*c/1.2), p:'fast'}; return {f:0,p:'rest'}; }
+  if (c<0.6) return {f:30*(c/0.6), p:'in'};
+  if (c<4) return {f:30+4*Math.sin(c*2.2), p:'in'};
+  if (c<4.5) return {f:30*(1-(c-4)/0.5), p:'in'};
+  if (c<13.5) return {f:0, p:'hold'};
+  return {f:0, p:'rest'};
+}
+function makeScene(canvas){
+  const ctx = canvas.getContext('2d');
+  let W,H,dpr; const trail=[]; const stars=[]; let birdY=0.75, vy=0;
+  function size(){ dpr=Math.min(2,devicePixelRatio||1); W=canvas.clientWidth; H=canvas.clientHeight; canvas.width=W*dpr; canvas.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+  size(); addEventListener('resize', size);
+  for(let i=0;i<7;i++) stars.push({x:Math.random(), y:0.3+Math.random()*0.25, got:false});
+  function draw(t, mode){
+    const b = breath(t, mode); const fy = v => H*0.85 - (v/80)*H*0.65;
+    ctx.clearRect(0,0,W,H);
+    // corridor
+    ctx.fillStyle='rgba(110,231,216,0.09)'; ctx.fillRect(0, fy(40), W, fy(20)-fy(40));
+    ctx.strokeStyle='rgba(255,138,107,0.35)'; ctx.setLineDash([5,7]); ctx.beginPath(); ctx.moveTo(0,fy(60)); ctx.lineTo(W,fy(60)); ctx.stroke(); ctx.setLineDash([]);
+    // trail
+    trail.push(b.f); if(trail.length>Math.floor(W/3)) trail.shift();
+    const g = ctx.createLinearGradient(0,0,W,0); g.addColorStop(0,'rgba(110,231,216,0)'); g.addColorStop(1,'#7aa2ff');
+    ctx.strokeStyle=g; ctx.lineWidth=3; ctx.beginPath();
+    trail.forEach((v,i)=>{ const x=W*0.62-(trail.length-i)*3; const y=fy(v); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke();
+    // bird target
+    let target = b.p==='in' ? 0.42 : b.p==='hold' ? 0.4 + 0.02*Math.sin(t*2) : b.p==='fast' ? 1.2 : 0.75;
+    vy += (target-birdY)*0.06; vy*=0.82; birdY+=vy;
+    const bx=W*0.62, by=Math.min(H*0.95, H*birdY);
+    const tilt = b.p==='fast' ? 0.9 : vy*4;
+    // stars during hold
+    stars.forEach(s=>{ s.x -= b.p==='hold'?0.004:0.0015; if(s.x<-0.05){s.x=1.05;s.got=false;}
+      const sx=s.x*W, sy=s.y*H; if(b.p==='hold' && Math.abs(sx-bx)<18 && Math.abs(sy-by)<26) s.got=true;
+      if(!s.got){ ctx.fillStyle='#ffd76a'; ctx.font='16px Inter,sans-serif'; ctx.fillText('★',sx,sy); } });
+    // wind
+    if(b.p==='fast'){ ctx.strokeStyle='rgba(255,138,107,0.6)'; ctx.lineWidth=2; for(let i=0;i<6;i++){ const y=H*(0.2+i*0.1); const off=(t*900+i*120)%W; ctx.beginPath(); ctx.moveTo(W-off,y); ctx.lineTo(W-off+60,y); ctx.stroke(); } }
+    // bird
+    ctx.save(); ctx.translate(bx,by); ctx.rotate(tilt);
+    const flap = b.p==='in' ? Math.sin(t*14)*8 : b.p==='hold'? 2 : Math.sin(t*20)*10;
+    ctx.fillStyle='#f4f6f8'; ctx.beginPath(); ctx.ellipse(0,0,16,11,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#6ee7d8'; ctx.beginPath(); ctx.moveTo(-4,-2); ctx.lineTo(-18,-12-flap); ctx.lineTo(4,-4); ctx.fill();
+    ctx.fillStyle='#ffd76a'; ctx.beginPath(); ctx.moveTo(15,-1); ctx.lineTo(23,2); ctx.lineTo(15,4); ctx.fill();
+    ctx.fillStyle='#050608'; ctx.beginPath(); ctx.arc(7,-3,2,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+    return b;
+  }
+  return {draw};
+}
+// hero loop
+const hero = makeScene(document.getElementById('hero'));
+const flowEl=document.getElementById('flow'), stEl=document.getElementById('state');
+const labels={in:'Inhale · in the zone',hold:'Hold · gliding',rest:'Ready',fast:'Too fast!'};
+let t0=performance.now(), frozen=false;
+function loop(now){ const t=(now-t0)/1000; const mode=(Math.floor(t/14)%3===2)?'fast':'ok'; const b=hero.draw(reduce?2:t,mode);
+  flowEl.textContent=Math.round(b.f); stEl.textContent=labels[b.p]; stEl.style.color=b.p==='fast'?'var(--warn)':b.p==='rest'?'var(--fg)':'var(--air1)';
+  if(!reduce) requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+
+// film
+const film=document.getElementById('film'), cap=document.getElementById('cap'), H2=document.getElementById('capH'), P=document.getElementById('capP'), bar=document.getElementById('bar');
+const scenes=[
+ [0,'<span class="grad">31%</span>','of patients use their inhaler correctly.','none'],
+ [4,'Children get it wrong most.','Too fast. Too short. No breath-hold.','none'],
+ [8,'Meet Little<span class="grad">Lungs</span>.','A breath sensor that clips onto any spacer.','ok'],
+ [13,'Breathe slow and deep.','The bird flies while you stay in the green corridor.','ok'],
+ [18,'Too fast?','The wind blows the bird away.','fast'],
+ [22,'Hold. Glide. <span class="grad">Collect stars.</span>','Ten seconds for the medicine to settle.','ok'],
+ [27,'About $20.','Works with the spacer families already own.','ok'],
+ [31,'Little<span class="grad">Lungs</span>','Every breath, the right breath.','ok'],
+ [36,null]];
+let filmScene=null, fStart=0, raf=0;
+function play(){ film.hidden=false; filmScene=makeScene(document.getElementById('filmc')); fStart=performance.now(); let idx=-1;
+  function step(now){ const s=(now-fStart)/1000; bar.style.width=Math.min(100,s/36*100)+'%';
+    let i=scenes.findIndex((sc,k)=>s>=sc[0] && (k===scenes.length-1 || s<scenes[k+1][0]));
+    if(scenes[i][1]===null){ stop(); return; }
+    if(i!==idx){ idx=i; cap.classList.add('out'); setTimeout(()=>{ H2.innerHTML=scenes[i][1]; P.textContent=scenes[i][2]; cap.classList.remove('out'); }, reduce?0:350); }
+    const sc=scenes[i]; const c=document.getElementById('filmc');
+    if(sc[3]==='none'){ c.style.opacity=0; } else { c.style.opacity=.55; const local=s-sc[0]; const tt = sc[3]==='fast'? (local%14) : (i===5? 5+local : local+0.3); filmScene.draw(tt, sc[3]==='fast'?'fast':'ok'); }
+    raf=requestAnimationFrame(step); }
+  raf=requestAnimationFrame(step);
+  document.getElementById('close').focus();
+}
+function stop(){ cancelAnimationFrame(raf); film.hidden=true; document.getElementById('play').focus(); }
+document.getElementById('play').addEventListener('click', play);
+document.getElementById('close').addEventListener('click', stop);
+addEventListener('keydown', e=>{ if(e.key==='Escape' && !film.hidden) stop(); });
+})();
+</script>
+</body></html>
